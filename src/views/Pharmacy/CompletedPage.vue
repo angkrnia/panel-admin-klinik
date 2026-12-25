@@ -3,7 +3,9 @@
     <section>
         <div id="stickyElement" class="bg-white w-full sticky -top-3 z-10">
             <SearchAndPagination2 :row-total="rowTotal" :page-size="pageSize" :page-index="pageIndex" @change-page="changePage" @search="onSearch" @paginate="onPaginate">
-                <el-button :icon="Refresh" @click="doPaginate">Refresh</el-button>
+                <el-date-picker @change="onFilterData" v-model="filterData.date" type="date" placeholder="Pilih tanggal kunjungan" value-format="YYYY-MM-DD" format="YYYY-MM-DD"
+                    :shortcuts="shortcuts" />
+                <el-button :icon="Refresh" @click="() => doPaginate(pageIndex)">Refresh</el-button>
             </SearchAndPagination2>
         </div>
         <div class="py-5">
@@ -119,6 +121,21 @@ const queueInfo = ref({
     patient: 'Jhon',
 });
 
+const shortcuts = [
+    {
+        text: 'Hari Ini',
+        value: new Date(),
+    },
+    {
+        text: 'Kemarin',
+        value: () => {
+            const date = new Date()
+            date.setDate(date.getDate() - 1)
+            return date
+        },
+    },
+]
+
 const {
     listData,
     rowTotal,
@@ -156,7 +173,7 @@ const { viewData, viewDialog, closeView, openViewDialog } = useViewData();
 filterData.value = {
     status: 'vital-sign',
     data: 'all',
-    sort: 'asc'
+    sort: 'desc'
 }
 
 function doPaginate(index, pSize) {
@@ -174,6 +191,10 @@ function onPaginate(pageSize) {
 
 function changePage(index = 1) {
     changeIndex(() => doPaginate(index), index);
+}
+
+function onFilterData() {
+    changeIndex(() => doPaginate(), pageIndex.value, null, filterData.value);
 }
 
 function onSaveAdd() {
